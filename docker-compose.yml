@@ -1,0 +1,30 @@
+services:
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRESS_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: ai_db
+    ports:
+      - "5432:5432"
+    networks:
+      - ai-network
+
+  backend:
+    build: ./backend
+    container_name: fastapi_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://172.17.0.1:11434/api/generate
+    networks:
+      - ai-network
+    depends_on:
+      - db
+
+
+networks:
+  ai-network:
+    external: true
